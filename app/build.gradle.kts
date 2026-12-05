@@ -11,8 +11,8 @@ android {
         applicationId = "de.mikewa.teileerkennung"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
     }
 
     // Fester Schlüssel (nur private Nutzung), damit neue Versionen sich über alte installieren lassen.

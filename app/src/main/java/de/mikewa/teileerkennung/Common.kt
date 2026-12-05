@@ -142,6 +142,12 @@ fun SetRow(set: LegoSet, onClick: () -> Unit, trailing: @Composable () -> Unit) 
 fun LegoSet.instructionsUrl(): String =
     "https://www.lego.com/de-at/service/buildinginstructions/${setNum.substringBefore('-')}"
 
+/** Rebrickable-Setseite, Bereich mit den offiziellen Bauanleitungen (PDFs). */
+fun LegoSet.rebrickableInstructionsUrl(): String {
+    val num = if (setNum.contains('-')) setNum else "$setNum-1"
+    return "https://rebrickable.com/sets/$num/#instructions"
+}
+
 /** BrickLink-Katalogeintrag der Bauanleitung – auch für ältere Sets. */
 fun LegoSet.brickLinkInstructionsUrl(): String =
     "https://www.bricklink.com/v2/catalog/catalogitem.page?I=$setNum"
@@ -188,6 +194,9 @@ fun SetDialog(
                     Icon(Icons.Filled.Description, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("Bauanleitung (LEGO.com)")
+                }
+                OutlinedButton(onClick = { uriHandler.openUri(set.rebrickableInstructionsUrl()) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Bauanleitung auf Rebrickable")
                 }
                 OutlinedButton(onClick = { uriHandler.openUri(set.brickLinkInstructionsUrl()) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Bauanleitung auf BrickLink (auch ältere Sets)")

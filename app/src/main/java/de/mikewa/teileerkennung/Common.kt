@@ -5,6 +5,8 @@ import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -129,7 +133,28 @@ fun SetRow(set: LegoSet, onClick: () -> Unit, trailing: @Composable () -> Unit) 
                 )
             }
         }
+        InstructionsButton(set)
         trailing()
+    }
+}
+
+/** Offizielle LEGO-Seite mit den Bauanleitungen (PDF) – nutzt die Setnummer ohne "-1". */
+fun LegoSet.instructionsUrl(): String =
+    "https://www.lego.com/de-at/service/buildinginstructions/${setNum.substringBefore('-')}"
+
+/** BrickLink-Katalogeintrag der Bauanleitung – auch für ältere Sets. */
+fun LegoSet.brickLinkInstructionsUrl(): String =
+    "https://www.bricklink.com/v2/catalog/catalogitem.page?I=$setNum"
+
+@Composable
+fun InstructionsButton(set: LegoSet) {
+    val uriHandler = LocalUriHandler.current
+    IconButton(onClick = { uriHandler.openUri(set.instructionsUrl()) }) {
+        Icon(
+            Icons.Filled.Description,
+            contentDescription = "Bauanleitung",
+            tint = MaterialTheme.colorScheme.secondary,
+        )
     }
 }
 
@@ -146,7 +171,10 @@ fun SetDialog(
         onDismissRequest = onDismiss,
         title = { Text(set.name, maxLines = 3, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 ImageBox(set.imgUrl, Modifier.fillMaxWidth().aspectRatio(1.3f))
                 Text("Set ${set.details()}")
                 if (set.partQty > 0) {
@@ -155,6 +183,14 @@ fun SetDialog(
                             (set.qtyDetail?.let { " ($it)" } ?: ""),
                         style = MaterialTheme.typography.titleSmall,
                     )
+                }
+                Button(onClick = { uriHandler.openUri(set.instructionsUrl()) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Description, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Bauanleitung (LEGO.com)")
+                }
+                OutlinedButton(onClick = { uriHandler.openUri(set.brickLinkInstructionsUrl()) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Bauanleitung auf BrickLink (auch ältere Sets)")
                 }
                 set.url?.let { url ->
                     OutlinedButton(onClick = { uriHandler.openUri(url) }, modifier = Modifier.fillMaxWidth()) {
